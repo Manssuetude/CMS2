@@ -14,9 +14,23 @@ export { MAX_DOCX_BYTES };
 // styles intégrés sous leur nom anglais (« heading 1 ») même en français ; les
 // noms traduits couvrent les styles personnalisés et les autres traitements
 // de texte (LibreOffice, Pages).
+//
+// Ignorés aussi : le sous-titre de la page de garde (sinon il ouvrirait une
+// partie « Introduction ») et le sommaire automatique de Word, utile au PDF
+// mais remplacé sur le site par le menu des parties.
+const TOC_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const IGNORED_STYLES = [
+  "Title",
+  "Titre",
+  "Subtitle",
+  "Sous-titre",
+  "TOC Heading",
+  "En-tête de table des matières",
+  ...TOC_LEVELS.flatMap((level) => [`toc ${level}`, `TOC ${level}`, `Table des matières ${level}`]),
+];
+
 export const DOCX_STYLE_MAP = [
-  "p[style-name='Title'] => !",
-  "p[style-name='Titre'] => !",
+  ...IGNORED_STYLES.map((name) => `p[style-name='${name}'] => !`),
   "p[style-name='heading 1'] => h2:fresh",
   "p[style-name='Heading 1'] => h2:fresh",
   "p[style-name='Titre 1'] => h2:fresh",
@@ -130,6 +144,43 @@ export function resolveBookmarks(html: string): string {
   return onHeadings.replace(/<a id="([^"]*)"><\/a>/g, (match, id: string) => (targeted.has(id) ? match : ""));
 }
 
+const TOC_TITLE = /^(sommaire|table des mati[eè]res|contents|table of contents)$/i;
+const INTERNAL_LINK = /<a\b[^>]*\bhref="#(?!(?:footnote|endnote)-)[^"]*"[^>]*>[\s\S]*?<\/a>/g;
+
+const blockText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;|&#160;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Sommaire Google Docs (exporté en .docx) : des paragraphes « Normal » qui ne
+// contiennent que des liens vers une ancre interne (#heading=…, #_Toc…), avant
+// le premier titre de partie. Ils sont retirés, avec leur titre « Sommaire » /
+// « Table des matières ». Les liens internes du corps du texte (au milieu d'une
+// phrase, ou après le premier <h2>) ne sont pas touchés.
+export function removeLinkedTableOfContents(html: string): string {
+  const firstPart = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].find((m) => !TOC_TITLE.test(blockText(m[1])));
+  const end = firstPart?.index ?? html.length;
+  const head = html.slice(0, end);
+
+  let removed = 0;
+  const withoutLinks = head.replace(/<p\b[^>]*>([\s\S]*?)<\/p>/g, (block: string, inner: string) => {
+    const links = inner.match(INTERNAL_LINK);
+    // Reste toléré : rien, ou un numéro de page (sommaire « avec numéros de page »).
+    if (!links || !/^\d*$/.test(blockText(inner.replace(INTERNAL_LINK, "")))) return block;
+    removed += 1;
+    return "";
+  });
+  if (removed === 0) return html;
+
+  const withoutTitle = withoutLinks.replace(
+    /<(p|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g,
+    (block: string, _tag, inner: string) => (TOC_TITLE.test(blockText(inner)) ? "" : block),
+  );
+  return withoutTitle + html.slice(end);
+}
+
 function dedupe(messages: string[]): string[] {
   return [...new Set(messages.map((m) => m.trim()).filter(Boolean))];
 }
@@ -171,7 +222,9 @@ export async function convertDocxToHtml(buffer: Buffer, uploadImage: DocxImageUp
 
   // Garde-fou : aucune image ne doit rester en base64 dans le corps, ni sans source.
   const withoutBrokenImages = result.value.replace(/<img\b[^>]*\bsrc="(?:data:[^"]*)?"[^>]*\/?>/gi, "");
-  const html = sanitizeHtml(distributeNotes(resolveBookmarks(withoutBrokenImages)));
+  // Sommaire retiré avant les signets : ses liens ne doivent pas garder en vie
+  // les signets `_Toc…` / `heading=…` posés sur les titres.
+  const html = sanitizeHtml(distributeNotes(resolveBookmarks(removeLinkedTableOfContents(withoutBrokenImages))));
 
   return { html, warnings: dedupe(warnings), imageCount, noteCount: countNotes(html) };
 }
