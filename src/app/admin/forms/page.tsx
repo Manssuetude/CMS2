@@ -31,7 +31,7 @@ const FILTERS: Array<{ id: InboxFilter; label: string }> = [
 
 // Champs techniques jamais affichés dans le détail (consentement, pot de miel,
 // jeton anti-robot).
-const HIDDEN_FIELDS = new Set(["consent", "website", "cf-turnstile-response"]);
+const HIDDEN_FIELDS = new Set(["consent", "consentVersion", "website", "cf-turnstile-response"]);
 
 function fieldLabel(formType: string, key: string): string {
   const type = (formType === "donation" ? "don" : formType) as PublicFormType;

@@ -15,6 +15,10 @@ const envSchema = z.object({
   // Protège /api/cron/form-digest — voir ce fichier pour le détail. Vercel
   // l'envoie automatiquement en en-tête Authorization sur les invocations cron.
   CRON_SECRET: z.string().optional(),
+  // Transmission des demandes d'adhésion à l'Espace Bureau (services/workspaceRequestService.ts).
+  // Absentes : rien n'est transmis, le formulaire fonctionne comme avant.
+  WORKSPACE_API_URL: z.string().optional(),
+  WORKSPACE_API_SECRET: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

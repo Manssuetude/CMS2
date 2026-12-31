@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
-import { formDefinitions, toSubmissionFormType, type PublicFormType } from "@/constants/forms";
+import { formDefinitions, JOIN_CONSENT_VERSION, toSubmissionFormType, type PublicFormType } from "@/constants/forms";
 import { formClientService } from "@/services/formClientService";
 import { TurnstileWidget } from "@/components/forms/TurnstileWidget";
 
@@ -103,6 +103,9 @@ export function FormModal({
             }}
           >
             <input type="hidden" name="formType" value={toSubmissionFormType(safeFormType)} />
+            {safeFormType === "join" ? (
+              <input type="hidden" name="consentVersion" value={JOIN_CONSENT_VERSION} />
+            ) : null}
             {/* Honeypot anti-spam : champ invisible pour un visiteur humain, souvent
                 rempli automatiquement par les bots. Une valeur ici = soumission rejetée
                 silencieusement côté serveur (voir /api/forms). */}

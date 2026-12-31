@@ -22,6 +22,18 @@ export const formRepository = {
     return data.map(mapSubmission);
   },
 
+  async listSince(formType: FormType, since: string) {
+    const db = getSupabaseAdmin();
+    const { data, error } = await db
+      .from("form_submissions")
+      .select("*")
+      .eq("form_type", formType)
+      .gte("received_at", since)
+      .order("received_at", { ascending: true });
+    if (error) throw error;
+    return data.map(mapSubmission);
+  },
+
   async create(formType: FormType, data: Record<string, unknown>) {
     const db = getSupabaseAdmin();
     const { data: row, error } = await db

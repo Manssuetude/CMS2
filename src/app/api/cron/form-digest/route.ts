@@ -3,15 +3,16 @@ import { env } from "@/lib/env";
 import { runFormDigestIfDue } from "@/lib/formDigest";
 import { archiveProcessedFormSubmissions } from "@/lib/formArchive";
 import { logger } from "@/lib/logger";
+import { workspaceRequestService } from "@/services/workspaceRequestService";
 
 // Déclenché quotidiennement par Vercel Cron (voir vercel.json). Vercel ajoute
 // automatiquement l'en-tête "Authorization: Bearer <CRON_SECRET>" sur les
 // invocations cron dès que la variable d'environnement CRON_SECRET est
 // définie — à configurer dans les réglages Vercel du projet.
 //
-// Regroupe deux tâches d'entretien quotidien des formulaires (envoi groupé +
-// archivage auto des soumissions traitées) sur un seul créneau de cron plutôt
-// que d'en consommer deux pour des tâches aussi légères.
+// Regroupe trois tâches quotidiennes des formulaires (envoi groupé, archivage auto
+// des soumissions traitées, renvoi des demandes à l'Espace Bureau) sur un seul
+// créneau de cron plutôt que d'en consommer trois pour des tâches aussi légères.
 export async function GET(request: Request) {
   if (env.CRON_SECRET) {
     const authHeader = request.headers.get("authorization");
@@ -24,5 +25,6 @@ export async function GET(request: Request) {
 
   const digest = await runFormDigestIfDue();
   const archive = await archiveProcessedFormSubmissions();
-  return NextResponse.json({ digest, archive });
+  const workspace = await workspaceRequestService.resendRecent();
+  return NextResponse.json({ digest, archive, workspace });
 }
