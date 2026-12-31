@@ -61,6 +61,7 @@ Copy `.env.example` to `.env.local`. Required vars:
 - `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD`
 - `NEXT_PUBLIC_SITE_URL`
 - `CRON_SECRET` (protège `/api/cron/form-digest` — Vercel l'envoie automatiquement en en-tête sur les invocations cron)
+- `WORKSPACE_API_URL`, `WORKSPACE_API_SECRET` (facultatives : transmission des demandes d'adhésion à l'Espace Bureau, voir `docs/CMS.md`)
 
 ## Database
 

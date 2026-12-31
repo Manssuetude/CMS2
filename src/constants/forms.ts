@@ -24,6 +24,11 @@ export type FormFieldDefinition = {
   options?: string[];
 };
 
+// Version du texte de consentement du formulaire d'adhésion, envoyée avec la demande. À changer
+// à chaque modification de ce texte : seules les demandes qui portent la version en cours sont
+// transmises à l'Espace Bureau (voir utils/workspaceRequest.ts).
+export const JOIN_CONSENT_VERSION = "2027-01";
+
 export const formDefinitions: Record<PublicFormType, FormFieldDefinition[]> = {
   join: [
     { name: "firstName", label: "Prénom", type: "text", required: true },
@@ -63,7 +68,7 @@ export const formDefinitions: Record<PublicFormType, FormFieldDefinition[]> = {
       label: "Consentement RGPD",
       type: "checkbox",
       required: true,
-      hint: "Le RGPD est le Règlement général sur la protection des données. En cochant cette case, vous autorisez Manssuétude à conserver et traiter les informations de ce formulaire uniquement dans le cadre de votre demande. Vos données ne sont jamais revendues et vous pouvez demander leur suppression à tout moment.",
+      hint: "Le RGPD est le Règlement général sur la protection des données. En cochant cette case, vous autorisez Manssuétude à conserver et traiter les informations de ce formulaire uniquement dans le cadre de votre demande. Elles sont transmises à l'équipe Intégration de l'association, qui peut vous inviter à une séance, et conservées 3 ans après votre dernier contact avec nous. Elles ne sont jamais revendues et vous pouvez demander leur suppression à tout moment.",
     },
   ],
   project: [

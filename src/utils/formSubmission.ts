@@ -39,9 +39,17 @@ export function submissionExcerpt(data: Record<string, unknown>, max = 90): stri
     Object.entries(data)
       .filter(
         ([key]) =>
-          !["email", "firstName", "lastName", "name", "phone", "consent", "website", "cf-turnstile-response"].includes(
-            key,
-          ),
+          ![
+            "email",
+            "firstName",
+            "lastName",
+            "name",
+            "phone",
+            "consent",
+            "consentVersion",
+            "website",
+            "cf-turnstile-response",
+          ].includes(key),
       )
       .map(([, v]) => text(v))
       .find((v) => v.length > 20) ??

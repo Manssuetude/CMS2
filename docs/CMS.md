@@ -71,6 +71,14 @@ Les CTA dont la cible commence par `FORM:` ouvrent la modale de formulaire corre
 5. Stocké en DB dans `form_submissions`
 6. Visible dans `/admin/forms` avec statut modifiable : `reçu` → `en cours` → `traité` → `archivé`
 
+**Demandes d'adhésion et Espace Bureau (EB-044) :** après l'enregistrement, `services/workspaceRequestService.ts` transmet la demande `join` à l'Espace Bureau, où l'équipe Intégration y répond.
+
+- **Ce qui part** : prénom, nom, email, téléphone, motif, motivation, version et date du consentement (`utils/workspaceRequest.ts`). Le CV et les autres champs restent sur le site.
+- **Consentement** : seules les demandes qui portent `JOIN_CONSENT_VERSION` partent. Changer cette version à chaque modification du texte de consentement.
+- **Échec** : le visiteur ne voit rien et la copie du site est intacte. Le cron quotidien renvoie les demandes des 7 derniers jours ; l'Espace Bureau ignore celles qu'il a déjà.
+- **Désactivation** : sans `WORKSPACE_API_URL` ni `WORKSPACE_API_SECRET`, rien n'est transmis.
+- **Droit à l'effacement** : supprimer une demande dans `/admin/forms` ne la supprime pas dans l'Espace Bureau. Prévenir l'équipe Intégration.
+
 **Types de formulaires disponibles :** `join` (adhésion), `project`, `content` (contribution), `partner`, `don`, `theme`, `sub_theme`, `event`, `activity`, `production`, `contact` — voir `src/constants/forms.ts`.
 
 ## Pages statiques

@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
 
       <div className="history-body rich-text">
         <p>
-          Dernière mise à jour : 11 novembre 2026. Cette politique explique quelles données Manssuétude collecte lorsque
+          Dernière mise à jour : 31 décembre 2026. Cette politique explique quelles données Manssuétude collecte lorsque
           vous utilisez ce site, pourquoi, combien de temps elles sont conservées, et comment exercer vos droits.
         </p>
 
@@ -37,7 +37,10 @@ export default function PrivacyPolicyPage() {
             <strong>Formulaires publics</strong> (adhésion, proposition de projet, de contenu, de thème,
             d&apos;événement, demande de partenariat, demande de don, contact) : les informations que vous saisissez
             volontairement (nom, email, et selon le formulaire, téléphone, ville, motivation, description de votre
-            proposition...), utilisées uniquement pour étudier votre demande et vous répondre.
+            proposition...), utilisées uniquement pour étudier votre demande et vous répondre. Les demandes
+            d&apos;adhésion sont transmises à l&apos;équipe Intégration de l&apos;association, dans son outil de gestion
+            interne : nom, prénom, email, téléphone, motif de participation et motivation. Le CV et les autres réponses
+            restent dans la base de ce site.
           </li>
           <li>
             <strong>Newsletter</strong> : votre adresse email, utilisée uniquement pour vous envoyer nos actualités.
@@ -84,10 +87,12 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul>
           <li>
-            <strong>Supabase</strong> : hébergement de notre base de données et de l&apos;authentification.
+            <strong>Supabase</strong> : hébergement de nos bases de données (site et outil de gestion interne) et de
+            l&apos;authentification.
           </li>
           <li>
-            <strong>Vercel</strong> : hébergement du site, et mesure d&apos;audience si vous l&apos;acceptez.
+            <strong>Vercel</strong> : hébergement du site et de l&apos;outil de gestion interne, et mesure
+            d&apos;audience si vous l&apos;acceptez.
           </li>
           <li>
             <strong>Google Analytics</strong> : mesure d&apos;audience si vous l&apos;acceptez.

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { formRepository } from "@/repositories/formRepository";
 import type { FormType } from "@/types/cms";
 import { errorResponse, AppError } from "@/lib/errors";
@@ -8,6 +8,7 @@ import { sendEmail, submissionConfirmationSubject, submissionConfirmationHtml } 
 import { isHoneypotFilled } from "@/lib/honeypot";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { uploadToStorage } from "@/lib/media";
+import { workspaceRequestService } from "@/services/workspaceRequestService";
 
 export async function POST(request: Request) {
   try {
@@ -45,6 +46,10 @@ export async function POST(request: Request) {
 
     const submission = await formRepository.create(formType as FormType, data);
     logger.info("form.submitted", { formType, id: submission.id });
+
+    // Après la réponse au visiteur, qui n'attend pas l'Espace Bureau et ne voit jamais son échec.
+    // Une demande non transmise est renvoyée par le cron quotidien.
+    after(() => workspaceRequestService.send(submission));
 
     // Accusé de réception best-effort : sendEmail() ne rejette jamais (échec = log + false),
     // donc on ne bloque/n'échoue jamais la soumission si l'email ne part pas.
